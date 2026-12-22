@@ -2,7 +2,7 @@
 
 The `grilling` and `wayfinder` skills are adapted from skills of the same names in
 [mattpocock/skills](https://github.com/mattpocock/skills), used under the MIT License below. The
-changes: they run on GitHub issues and the kit's agents (`researcher`, `product`), use the kit's
+changes: they run on GitHub issues, the kit's `researcher` agent and its product check, use the kit's
 `grilling` and `feature` skills, and hand the destination to the kit's spec flow.
 
 ```

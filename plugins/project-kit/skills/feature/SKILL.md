@@ -1,16 +1,14 @@
 ---
 name: feature
-description: Take a request from idea to verified change with the Research → Spec → Plan → Implement → Verify flow - product check, research, grilling of open questions, a spec in docs/specs with acceptance criteria, a plan in small steps, implementation by the domain agents and verification against the spec, with the owner's OK after the spec and after the plan. Use for any new feature or non-trivial change; it routes work too big for one spec to wayfinder.
+description: Take a request from idea to verified change with the Research → Spec → Plan → Implement → Verify flow - product check, research, grilling of open questions, a spec in docs/specs with acceptance criteria, a plan in small steps, implementation in the main session and one independent verification against the spec, with the owner's OK after the spec and after the plan. Use for any new feature or non-trivial change; it routes work too big for one spec to wayfinder.
 ---
 
 # feature
 
-The coordinator (the main session) runs this flow. Subagents cannot talk to the owner and cannot
-start other subagents, so every question to the owner and every delegation happens here.
-
-Agents named below are the kit's catalog agents (`product`, `researcher`, `planner`,
-`verifier`, added with `project-kit:sync-agents`). If the project lacks one, do that step yourself
-or with a general-purpose subagent given the agent's brief, and tell the owner it is missing.
+The main session runs this flow and does the work: what it learns while researching is what makes
+its plan good, and whoever writes the plan carries it out. Subagents come in at two points only,
+`researcher` for big or parallel searches and `verifier` at the end. If the project lacks one, use
+a general-purpose subagent with the same brief.
 
 ## 0. Triage
 
@@ -21,50 +19,53 @@ or with a general-purpose subagent given the agent's brief, and tell the owner i
   destination is the spec(s) that come back to step 3.
 - Otherwise continue.
 
-## 1. Is it worth it? (`product`)
+## 1. Is it worth it?
 
-Ask `product` about the request. Bring its verdict to the owner in a few lines.
-- **Don't build it / Reuse X / Build a smaller version:** the owner decides whether to accept the
-  verdict. A dropped request ends here; record the reason with `project-kit:add-knowledge` if it
-  is a product decision worth keeping.
-- Its **open questions** go to step 3.
+Do the product check in `product-check.md`, next to this file (the skill's base directory is
+printed when it loads), and bring the verdict to the owner in a few lines. The owner decides
+whether to accept it. A dropped request ends here; record the reason with
+`project-kit:add-knowledge` if it is a product decision worth keeping. Open questions go to step 3.
 
-## 2. Research (`researcher`)
+## 2. Research
 
-Brief `researcher` with the request, the scope agreed in step 1 and the questions only facts can
-answer: what exists in the code, what the knowledge files say, how third parties behave. Run
-independent questions as parallel subagents. Keep the findings with their sources and paths.
+Find the facts the decisions wait on: what exists in the code, what the knowledge files say, how
+third parties behave. Do it yourself, so the context is there when you plan. Send `researcher`
+only when the search is wide enough to flood the conversation, or when independent questions can
+run in parallel. Keep the findings with their sources and paths.
 
 ## 3. Spec (grilling + `docs/specs/`)
 
 1. Grill the owner on the open questions from steps 1 and 2 with `project-kit:grilling`, until the
    frontier is empty.
-2. Write `docs/specs/NNN-<slug>.md` from the `spec.md` next to this file (the skill's base
-   directory is printed when it loads). `NNN` is the next free number; create `docs/specs/` if
-   needed. Fill Problem, Value, Research, Decisions, Acceptance criteria and Out of scope; leave
-   Plan and Verification for later. Acceptance criteria are observable and checkable: what a
-   user or a test can see, not how it is built.
+2. Write `docs/specs/NNN-<slug>.md` from the `spec.md` next to this file. `NNN` is the next free
+   number; create `docs/specs/` if needed. Fill Problem, Value, Research, Decisions, Acceptance
+   criteria and Out of scope; leave Plan and Verification for later. Acceptance criteria are
+   observable and checkable: what a user or a test can see, not how it is built.
 3. Status `draft`. Show the owner the spec (or its link) with a three-line summary.
 
 **⛔ Wait for the owner's OK on the spec.** Change it and ask again if they change anything. Then
 set Status `agreed` and write the date.
 
-## 4. Plan (`planner`)
+## 4. Plan
 
-Give `planner` the spec. It returns small steps, each with its owning domain agent (from "Who to
-ask" in `CLAUDE.md`), the files it touches and how it is checked. Write them into the spec's Plan
-table and show it to the owner, with anything the planner flagged as a risk.
+Write the spec's Plan table yourself:
+- small steps, each leaving the project working and reviewable on its own;
+- ordered by dependency, then by what lets the owner see or test something soonest;
+- every acceptance criterion covered by a step, and every step serving a criterion;
+- how each step is checked, with the test that should fail before the change written first.
+
+Show it to the owner with the risks, and with any question the spec leaves open.
 
 **⛔ Wait for the owner's OK on the plan.** Then Status `planned` and the date.
 
-## 5. Implement (domain agents)
+## 5. Implement
 
-Status `in progress`. For each step, in order:
-- delegate it to its owning agent with the spec's path and the step number;
-- one step at a time, unless steps are independent and own different files;
-- after each step, the checks the step names; `scripts/check_all.sh` green before moving on (or
-  the project's equivalent from `CLAUDE.md`);
-- anything learned that is not obvious from the code goes to knowledge in the same change
+Status `in progress`. Take the steps in order, in this session:
+- After each step run the check that step names. The full `scripts/check_all.sh` (or the project's
+  equivalent from `CLAUDE.md`) runs once in step 6, not after every step.
+- Steps that are independent, touch different files and are big enough to be worth it may go to
+  parallel subagents, each with the spec's path and its step.
+- Anything learned that is not obvious from the code goes to knowledge in the same change
   (`project-kit:add-knowledge`).
 
 If a step shows that the spec is wrong or incomplete, stop and bring it to the owner: change the
@@ -72,8 +73,13 @@ spec first, then the plan, then the code.
 
 ## 6. Verify (`verifier`)
 
-Give `verifier` the spec and the changes. It checks each acceptance criterion and fills the
-Verification section: pass, fail or not verifiable here, with evidence. A fail goes back to step 5.
+Give `verifier` the spec's path and the base branch, and nothing about how you built it: its value
+is that it did not see the work. It runs the full checks and judges each acceptance criterion.
+Write its result into the Verification section.
+
+Fix what fails and have only the failed criteria and the checks run again. If something still
+fails after that second pass, bring it to the owner instead of looping.
+
 Then Status `done`, and tell the owner, in their language: what changed, what was verified, and
 exactly what they should test themselves.
 

@@ -1,8 +1,7 @@
 # CLAUDE.md: {{PROJECT_NAME}}
 
-Shared context for every Claude session and subagent working in this repo. Read it first. The
-[README](README.md) describes the project; this file holds the working rules and tells you
-**where knowledge lives and who to ask**.
+Working rules for every Claude session in this repo, and where its knowledge lives. The
+[README](README.md) describes the project.
 
 ## Working agreement with the owner
 
@@ -21,7 +20,7 @@ Shared context for every Claude session and subagent working in this repo. Read 
 
 {{NON_NEGOTIABLE_RULES}}
 N. **All checks green before pushing:** `scripts/check_all.sh` (skill `check-all`).
-N. **Language:** code, comments, README, CLAUDE.md, agents, skills and knowledge files are in
+N. **Language:** code, comments, README, CLAUDE.md, rules, skills and knowledge files are in
    English. {{USER_FACING_LANGUAGE_RULE}}
 
 ## Where knowledge lives
@@ -31,40 +30,30 @@ N. **Language:** code, comments, README, CLAUDE.md, agents, skills and knowledge
 | Architecture, install, contributing | `README.md` |
 {{KNOWLEDGE_ROWS}}
 
+Read the matching file before answering or designing in its area. Each area with its own
+constraints also has a rule, `.claude/rules/<area>.md`, which loads by itself when you open its files.
+
 **Keep knowledge current.** When you learn something not obvious from the code, such as a
-measurement, an API quirk, a CI failure cause or an owner decision, add it to the matching
-`docs/knowledge/*.md` in the same PR, using the `project-kit:add-knowledge` skill. A new area of
-work gets its own file and agent via `project-kit:new-domain`. `python scripts/check_docs.py`
-(part of `scripts/check_all.sh` and CI) fails when knowledge, agents or skills are not linked
-where they should be.
+measurement, an API quirk, a CI failure cause or an owner decision, add it to the matching file
+in the same PR with `project-kit:add-knowledge`.
 
 ## Who to ask
 
-The main session is the coordinator. Subagents cannot start other subagents. Delegate to the
-domain agent in `.claude/agents/` whose area owns the files or the question. Ask several in
-sequence when a feature crosses domains.
+The main session does the work itself, so that whoever plans a change also carries it out.
+Delegate to a subagent when it pays for the context it has to rebuild: independent work in
+parallel, a search or a log whose output you won't need again, or a review by someone who did not
+write the change.
 
-| Agent | Ask it about | Owns |
-|---|---|---|
+| Agent | Use it for |
+|---|---|
 {{AGENT_ROWS}}
 
 ## Skills for repetitive work
-
-Project skills live in `.claude/skills/`. Kit skills come from the `project-kit` plugin.
 
 | Skill | Use it to |
 |---|---|
 | `check-all` | Run every CI check locally with one summary. |
 {{SKILL_ROWS}}
-| `project-kit:feature` | Take a request through research → spec → plan → implement → verify. |
-| `project-kit:grilling` | Settle open decisions with the owner in rounds of questions with recommendations. |
-| `project-kit:wayfinder` | Chart work too big for one spec as a map of decision tickets on GitHub issues, and work through it. |
-| `project-kit:create-pr` | Open or update the PR with the fixed description and the spec's acceptance criteria. |
-| `project-kit:add-knowledge` | Record a non-obvious fact in the right knowledge file, with its source. |
-| `project-kit:new-domain` | Add a new area of expertise: knowledge file, agent and their rows here. |
-| `project-kit:new-skill` | Turn work done twice into a project skill. |
-| `project-kit:sync-agents` | Add kit catalog agents (e.g. `product`) or update the ones already imported. |
-| `project-kit:kit-audit` | Check this setup against the kit's conventions and update `scripts/check_docs.py`. |
 
 ## Commands
 

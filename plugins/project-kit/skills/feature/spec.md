@@ -29,9 +29,9 @@ Owner OK on the spec: {{DATE}} · Owner OK on the plan: {{DATE}}
 
 ## Plan
 
-| # | Step | Owner agent | Files | How it is checked |
+| # | Step | Files | How it is checked | Criterion |
 |---|---|---|---|---|
-| 1 | {{SMALL_STEP}} | `{{AGENT}}` | {{PATHS}} | {{TEST_OR_CHECK}} |
+| 1 | {{SMALL_STEP}} | {{PATHS}} | {{TEST_OR_CHECK}} | {{CRITERION_IT_SERVES}} |
 
 ## Verification
 

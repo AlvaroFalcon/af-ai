@@ -12,7 +12,8 @@ import pytest
 KIT = Path(__file__).resolve().parent.parent
 PLUGIN = KIT / "plugins" / "project-kit"
 TEMPLATES = PLUGIN / "skills" / "init-project" / "templates"
-CATALOG = PLUGIN / "skills" / "sync-agents" / "catalog"
+CATALOG = PLUGIN / "skills" / "init-project" / "catalog"
+MIGRATIONS = PLUGIN / "skills" / "upgrade" / "migrations"
 MARKER = re.compile(r"^<!-- project-kit catalog: ([a-z0-9-]+) v(\d+)\. .* -->$", re.M)
 
 
@@ -157,6 +158,45 @@ def test_paths_inside_code_blocks_are_ignored(project: Path):
     assert load_checker().run(project) == []
 
 
+def write_rule(project: Path, frontmatter: str, body: str = "Read `docs/knowledge/api.md`.\n"):
+    rules = project / ".claude" / "rules"
+    rules.mkdir(parents=True, exist_ok=True)
+    (rules / "api.md").write_text(f"---\n{frontmatter}\n---\n\n{body}")
+
+
+@pytest.mark.parametrize(
+    "frontmatter",
+    [
+        'paths:\n  - "src/api/**"\n  - \'src/**/*.{js,py}\'  # handlers\n  - "src/new/**"  # (planned)',
+        "paths: src/api/**, src/**/*.{js,py}",
+        'paths: ["src/api/**", "*.py"]',
+        'paths:\n- "/README.md"\n- src/api/',
+        "other: x",
+    ],
+)
+def test_rule_paths_that_match(project: Path, frontmatter: str):
+    (project / "src" / "api" / "routes.py").write_text("")
+    write_rule(project, frontmatter)
+    assert load_checker().run(project) == []
+
+
+def test_rule_paths_that_match_nothing(project: Path):
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "x.ts").write_text("")
+    write_rule(project, 'paths:\n  - "src/api/**"\n  - "src/gone/**"\n  - "**/*.ts"\nother: x')
+    assert load_checker().run(project) == [
+        ".claude/rules/api.md: paths pattern `src/gone/**` matches nothing",
+        ".claude/rules/api.md: paths pattern `**/*.ts` matches nothing",
+    ]
+
+
+def test_rule_cites_missing_path(project: Path):
+    write_rule(project, 'paths:\n  - "src/api/**"', "Read `docs/knowledge/gone.md`.\n")
+    assert load_checker().run(project) == [
+        ".claude/rules/api.md: cites `docs/knowledge/gone.md`, which does not exist"
+    ]
+
+
 def test_missing_claude_md(tmp_path: Path):
     assert load_checker().run(tmp_path) == ["CLAUDE.md is missing"]
 
@@ -174,8 +214,7 @@ def test_plugin_skills_have_matching_names_and_descriptions():
         "add-knowledge",
         "new-domain",
         "new-skill",
-        "kit-audit",
-        "sync-agents",
+        "upgrade",
         "feature",
         "grilling",
         "wayfinder",
@@ -193,6 +232,29 @@ def test_manifests_agree():
     entry = {p["name"]: p for p in market["plugins"]}["project-kit"]
     assert entry["version"] == plugin["version"]
     assert (KIT / entry["source"]).resolve() == PLUGIN.resolve()
+
+
+def test_migrations_are_not_newer_than_the_kit_and_have_ids():
+    def parse(version: str) -> tuple[int, ...]:
+        return tuple(int(n) for n in version.split("."))
+
+    kit = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())["version"]
+    notes = sorted(MIGRATIONS.glob("*.md"))
+    assert notes
+    for note in notes:
+        assert parse(note.stem) <= parse(kit)
+        headings = re.findall(r"^## (.*)$", note.read_text(), re.M)
+        assert headings
+        for heading in headings:
+            assert heading.startswith(f"`{note.stem}/"), heading
+
+
+def test_no_skill_names_a_removed_skill():
+    for doc in (PLUGIN / "skills").rglob("*.md"):
+        if doc.parent == MIGRATIONS:
+            continue
+        for name in re.findall(r"project-kit:([a-z-]+)", doc.read_text()):
+            assert (PLUGIN / "skills" / name / "SKILL.md").is_file(), f"{doc}: {name}"
 
 
 def test_templates_referenced_by_init_exist():
@@ -225,17 +287,10 @@ def test_catalog_agent_format(agent: Path):
 
 @pytest.mark.parametrize("agent", CATALOG_AGENTS, ids=lambda p: p.stem)
 def test_imported_catalog_agent_passes_checker(project: Path, agent: Path):
-    """Importing as sync-agents describes (copy + knowledge + rows) leaves the project consistent."""
+    """Importing as init-project describes (copy + row) leaves the project consistent."""
     name = agent.stem
     (project / ".claude" / "agents" / f"{name}.md").write_text(agent.read_text())
     claude = (project / "CLAUDE.md").read_text()
-    rows = ""
-    for cited in sorted(set(re.findall(r"`(docs/knowledge/[a-z0-9-]+\.md)`", agent.read_text()))):
-        seed = CATALOG / "knowledge" / Path(cited).name
-        assert seed.is_file() or (project / cited).exists(), f"{name} cites {cited} with no seed"
-        (project / cited).write_text(seed.read_text())
-        rows += f"| {name} | `{cited}` |\n"
-    claude = claude.replace("| API | `docs/knowledge/api.md` |\n", "| API | `docs/knowledge/api.md` |\n" + rows)
     claude = claude.replace("| `api` | the HTTP API |", f"| `{name}` | advice | nothing |\n| `api` | the HTTP API |")
     (project / "CLAUDE.md").write_text(claude)
     assert load_checker().run(project) == []
@@ -251,9 +306,11 @@ def test_feature_spec_template_exists():
 
 def test_flow_agents_are_in_the_catalog():
     feature = (PLUGIN / "skills" / "feature" / "SKILL.md").read_text()
-    for agent in ("product", "researcher", "planner", "verifier"):
+    for agent in ("researcher", "verifier"):
         assert f"`{agent}`" in feature
-        assert (CATALOG / f"{agent}.md").is_file(), agent
+    assert {p.stem for p in CATALOG_AGENTS} == {"researcher", "verifier"}
+    assert "`product-check.md`" in feature
+    assert (PLUGIN / "skills" / "feature" / "product-check.md").is_file()
 
 
 @pytest.mark.parametrize("skill", ["grilling", "wayfinder"])

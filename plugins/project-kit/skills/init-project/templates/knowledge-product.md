@@ -1,7 +1,8 @@
 # Knowledge: product (users, goals and priorities)
 
-What the `product` agent needs to judge whether a request is worth it. Each bullet states one fact
-and says where it comes from. Update a fact in place when it changes; don't append contradictions.
+What the product check of `project-kit:feature` needs to judge whether a request is worth it. Each
+bullet states one fact and says where it comes from. Update a fact in place when it changes; don't
+append contradictions.
 
 Sources: *owner decision on YYYY-MM-DD* · *measured on YYYY-MM-DD* · *user feedback on YYYY-MM-DD*
 · *official docs* (link).

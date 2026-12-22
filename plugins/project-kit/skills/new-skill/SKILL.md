@@ -14,7 +14,6 @@ to keep in sync).
 - Done at least twice, or a forgotten step already caused a bug or a red CI.
 - Not a one-off, and not something a script alone can do. If a script can do all of it, write the
   script and make the skill one line that calls it, or skip the skill.
-- Owned by one domain: say which agent uses it.
 
 ## 2. Write `.claude/skills/<name>/SKILL.md`
 
@@ -32,7 +31,8 @@ to keep in sync).
 
 - `CLAUDE.md` "Skills for repetitive work": `| \`<name>\` | Use it to … |`.
 - README: mention it in backticks in the "Working with Claude Code" section.
-- The owning agent's file: "changes of this kind go through the `<name>` skill".
+- If it applies to some files only, their rule in `.claude/rules/`: "changes of this kind go
+  through the `<name>` skill".
 
 ## 4. Check
 
