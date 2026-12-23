@@ -1,6 +1,6 @@
 {
   "name": "project-kit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Set up and maintain long-running Claude Code work in a repo: a research, spec, plan, implement, verify flow (with wayfinder maps on GitHub issues for big efforts), a short CLAUDE.md, knowledge files and path-scoped rules loaded on demand, project skills, reviewer and researcher subagents, a docs link checker, and one command to upgrade projects to the latest kit.",
   "author": {
     "name": "AlvaroFalcon"
