@@ -10,8 +10,9 @@ Working rules for every Claude session in this repo, and where its knowledge liv
   again on the plan before implementing.** Trivial changes (nothing to decide) skip the spec: a
   short plan, OK, implement. Work too big for one spec is charted first with
   `project-kit:wayfinder`.
-- Open questions go to the owner in rounds (`project-kit:grilling`): numbered, each with a
-  recommended answer. Facts are looked up, never asked. Explain in {{OWNER_LANGUAGE}}; say what
+- Ask the owner only what would lead to materially different work or is hard to undo, with a
+  recommended answer. Decide the rest and say what you assumed. Facts are looked up, never asked.
+  A full interview (`project-kit:grilling`) is for when the owner asks for one. Explain in {{OWNER_LANGUAGE}}; say what
   something means, not just its name.
 - {{BRANCH_AND_PR_RULES}}
 - {{HOW_THE_OWNER_TESTS}}
