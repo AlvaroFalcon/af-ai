@@ -13,7 +13,7 @@ established.
 Read the "Where knowledge lives" table in `CLAUDE.md` and pick the most specific file.
 - An agreed design or owner decision about how a feature works → the matching `docs/design/*.md`
   if the project has them.
-- A fact that fits no domain → a new domain (`new-domain` skill), not a miscellaneous file.
+- A fact that fits no file → a new area (`new-domain` skill), not a miscellaneous file.
 
 ## 2. Look before you write
 
@@ -37,9 +37,9 @@ Search the file and the rest of the docs for the same topic
 
 ## 4. Propagate it
 
-When the fact changes how work must be done, update where people and agents act on it:
+When the fact changes how work must be done, update where people and sessions act on it:
 - a rule for every session → `CLAUDE.md`;
-- how a domain agent must work → its file in `.claude/agents/`;
+- a constraint on some files → the rule in `.claude/rules/` whose `paths` cover them;
 - a step of a procedure → the matching project skill;
 - user-visible behaviour → the README and, if shipped, the changelog.
 

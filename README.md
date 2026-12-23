@@ -1,24 +1,29 @@
 # af-ai
 
-Claude Code plugins for working on long projects with Claude as a coordinator of domain agents.
+Claude Code plugins for working on long projects with Claude.
 
 ## project-kit
 
 Sets up and maintains the structure that keeps long Claude Code projects coherent across
-sessions. It is extracted from a real project where it worked well:
+sessions. One main session does the work and loads what it needs when it needs it; subagents are
+for parallel searches and independent review, following
+[Anthropic's guidance](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop).
+A project gets:
 
 - **`CLAUDE.md`** holds the working agreement (research → spec → plan → implement → verify, with
-  the owner's OK on the spec and on the plan), the non-negotiable rules, where each kind of knowledge lives, which agent to ask about
-  what, and which skill to use for repeated procedures.
+  the owner's OK on the spec and on the plan), the non-negotiable rules, where each kind of
+  knowledge lives, when to use a subagent, and which skill to use for repeated procedures.
 - **`docs/knowledge/<domain>.md`**: facts that are not obvious from the code (measurements, API
   quirks, CI failure causes, owner decisions), one fact per bullet, each with its source.
-- **`.claude/agents/<domain>.md`**: one agent per area of the code. Each owns a set of paths, reads
-  `CLAUDE.md` and its knowledge file first, and finishes with the checks green and the knowledge
-  updated. Read-only advisors cover outside expertise.
+- **`.claude/rules/<domain>.md`**: the constraints of an area of the code. Each has `paths`, so it
+  loads by itself when a session opens those files and costs nothing otherwise.
+- **`.claude/agents/`**: `verifier` and `researcher` (see the catalog below), and only those others
+  that a subagent's cost is worth.
 - **`.claude/skills/<name>/`**: project checklists for repeated procedures (version bump,
   migrations, release dry runs…).
 - **`scripts/check_docs.py`**: fails CI when knowledge files, agents or skills are not linked from
-  `CLAUDE.md`, a table names something missing, or a cited path does not exist.
+  `CLAUDE.md`, a table names something missing, a cited path does not exist, or a rule's `paths`
+  match nothing.
 - **`scripts/check_all.sh`**: every CI check locally, with one summary.
 - **`docs/specs/NNN-<slug>.md`**: one spec per change (problem, value, research, decisions,
   acceptance criteria, plan, verification), written by the `feature` skill.
@@ -26,7 +31,7 @@ sessions. It is extracted from a real project where it worked well:
 ### The flow
 
 ```
-request ─► product: worth it? exists? reuse? quick win?
+request ─► product check: worth it? exists? reuse? quick win?
               │
               ├─ trivial ──────────────► short plan ─► OK ─► implement
               ├─ fits one spec ─► research ─► grilling ─► SPEC ─► OK ─► PLAN ─► OK ─► implement ─► verify
@@ -61,28 +66,24 @@ Restart the session so the skills load.
 
 | Skill | Use it to |
 |---|---|
-| `project-kit:init-project` | Set up a repo: research it, ask the owner's rules, propose the domains, then write `CLAUDE.md`, knowledge files, agents, `check-all`, the docs checker and the CI step. |
+| `project-kit:init-project` | Set up a repo: research it, ask the owner's rules, propose the areas, then write `CLAUDE.md`, knowledge files, rules, `check-all`, the docs checker and the CI step. |
 | `project-kit:add-knowledge` | Record a non-obvious fact in the right knowledge file, with its source, and propagate it. |
-| `project-kit:new-domain` | Add a new area: knowledge file, agent, and their rows in `CLAUDE.md` and the README. |
+| `project-kit:new-domain` | Add a new area: knowledge file, path-scoped rule and its row in `CLAUDE.md`; an agent only when justified. |
 | `project-kit:new-skill` | Turn a procedure done twice into a project skill. |
-| `project-kit:feature` | Take a request through research → spec → plan → implement → verify, with the catalog agents. |
+| `project-kit:feature` | Take a request through research → spec → plan → implement → verify, in the main session, with an independent verification at the end. |
 | `project-kit:grilling` | Settle open decisions with the owner: rounds of numbered questions, each with a recommended answer. |
 | `project-kit:wayfinder` | Chart work too big for one spec as a map of decision tickets on GitHub issues, then resolve one per session. Invoked by the owner only. |
 | `project-kit:create-pr` | Open or update the branch's PR with a fixed description (new, changed, to test, acceptance criteria, notes), after merging the base in and running the checks; links the spec. |
-| `project-kit:sync-agents` | Add ready-made agents from the kit catalog, or update the ones a project already imported (keeping its "Project notes"). |
-| `project-kit:kit-audit` | Compare a project's setup with the kit, update its `scripts/check_docs.py`, propose fixes. |
+| `project-kit:upgrade` | Bring a project up to date with the installed kit: migrations, `scripts/check_docs.py`, catalog agents and drift, in one go. |
 
 ### Agent catalog
 
-Besides the domain agents written for each project, the kit ships finished agents that are the
-same everywhere. `sync-agents` copies them into `.claude/agents/` and later updates them; each one
-keeps a `## Project notes` section that belongs to the project.
+Finished agents, the same in every project. `init-project` copies them into `.claude/agents/` and
+`upgrade` updates them; each one keeps a `## Project notes` section that belongs to the project.
 
 | Agent | What it does |
 |---|---|
-| `product` | Read-only advisor: is the request worth it, does it already exist, what can be reused, what is the quick win. Reads `docs/knowledge/product.md` for users and goals. |
-| `researcher` | Read-only: the facts a decision waits on, from the code, the docs and the web, with sources. |
-| `planner` | Read-only: turns an agreed spec into small steps, each owned by one domain agent. |
+| `researcher` | Read-only, for wide or parallel searches: the facts a decision waits on, from the code, the docs and the web, with sources. |
 | `verifier` | Runs the checks and verifies each acceptance criterion with evidence; never edits. |
 
 `grilling` and `wayfinder` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills)
@@ -91,9 +92,24 @@ keeps a `## Project notes` section that belongs to the project.
 Start a new project with: *"set up this repo with project-kit"* (the `init-project` skill).
 
 The project gets **copies** of the templates, so it keeps working without the plugin, and the kit
-never overwrites a project's own rules, knowledge or agents. After updating the plugin
-(`/plugin update project-kit`), run `kit-audit` in each project to pick up checker changes and
-`sync-agents` to update catalog agents.
+never overwrites a project's own rules, knowledge or agents.
+
+### Update a project to the latest kit
+
+```
+/plugin update project-kit
+```
+
+Then, in a new session in each project:
+
+```
+/project-kit:upgrade
+```
+
+It shows what would change and waits for your OK. The project's kit version is kept in
+`.claude/project-kit.json`; a project without that file is treated as 0.2.0 or earlier. Coming
+from 0.2.0, `upgrade` replaces `kit-audit` and `sync-agents`, and domain agents become rules
+([migration notes](plugins/project-kit/skills/upgrade/migrations/0.3.0.md)).
 
 ## Developing this repo
 

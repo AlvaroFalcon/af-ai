@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Interview the owner in rounds until every decision of a plan, spec or idea is settled - numbered questions, each with a recommended answer, worded so "yes" accepts it, while subagents look up the facts. Use when a request has open questions, before writing a spec, for a wayfinder grilling ticket, or when the owner asks to be grilled or to stress-test an idea.
+description: Interview the owner in rounds until every decision of a plan, spec or idea is settled - numbered questions, each with a recommended answer, worded so "yes" accepts it, while the facts are looked up, never asked. Use when a request has open questions, before writing a spec, for a wayfinder grilling ticket, or when the owner asks to be grilled or to stress-test an idea.
 ---
 
 # grilling
@@ -38,9 +38,9 @@ in the owner's language (see `CLAUDE.md`), then wait for the answers.
 ## Facts are yours, decisions are the owner's
 
 Never ask the owner for something you can look up. When a question needs a fact (the code, the
-docs, a third-party API, the web), send a subagent with a fresh context to find it: the project's
-`researcher` agent if it has one, otherwise a general-purpose subagent with a precise brief. Don't
-block on it: only the questions downstream of that fact wait; ask the rest of the frontier now.
+docs, a third-party API, the web), look it up before asking the round. If that is a long search,
+send it to a background subagent (the project's `researcher` if it has one) and don't block on it:
+only the questions downstream of that fact wait; ask the rest of the frontier now.
 
 The decisions are the owner's: put each one to them. Never answer your own questions, and never
 turn a recommendation into a decision without the owner's yes.

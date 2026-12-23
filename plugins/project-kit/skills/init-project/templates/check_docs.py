@@ -3,7 +3,7 @@
   python scripts/check_docs.py
 
 Installed by the project-kit plugin (`project-kit:init-project`). The project owns this copy; run
-`project-kit:kit-audit` to compare it with the kit's latest version.
+`project-kit:upgrade` to bring it to the kit's latest version.
 
 Checks (exit 1 with a list of problems if any fails):
   1. Relative links in Markdown files point to files that exist.
@@ -13,9 +13,11 @@ Checks (exit 1 with a list of problems if any fails):
   4. Every skill in .claude/skills/ is in CLAUDE.md's skills table (and mentioned in README.md if
      README_LISTS_SKILLS), and every skill in the table exists. The frontmatter `name` matches the
      folder name. Plugin skills (`plugin:skill`) in the table are not checked.
-  5. Repo paths cited in backticks by CLAUDE.md, agents and skills exist. A backticked token is
+  5. Repo paths cited in backticks by CLAUDE.md, rules, agents and skills exist. A backticked token is
      treated as a repo path when its first segment is a top-level entry of the repo. Globs,
      placeholders (<x>, NNN, {a,b}) and lines marked "(planned)" are allowed.
+  6. Every `paths` pattern of a rule in .claude/rules/ matches something, unless its line is marked
+     "# (planned)". A pattern that matches nothing means the rule never loads.
 """
 
 from __future__ import annotations
@@ -150,6 +152,7 @@ def check_cited_paths(root: Path) -> list[str]:
     problems = []
     roots = top_level(root)
     sources = [root / "CLAUDE.md"]
+    sources += rule_files(root)
     sources += sorted((root / ".claude" / "agents").glob("*.md"))
     sources += sorted((root / ".claude" / "skills").glob("*/SKILL.md"))
     for src in sources:
@@ -167,6 +170,68 @@ def check_cited_paths(root: Path) -> list[str]:
     return problems
 
 
+def rule_files(root: Path) -> list[Path]:
+    return sorted((root / ".claude" / "rules").rglob("*.md"))
+
+
+def split_outside_braces(text: str) -> list[str]:
+    """Split on commas, except those inside a {a,b} group."""
+    return re.split(r",(?![^{]*\})", text)
+
+
+def rule_patterns(text: str) -> list[str]:
+    """The `paths` of a rule's frontmatter: a YAML list or a comma-separated string."""
+    match = re.match(r"---\s*\n(.*?)\n---", text, re.S)
+    lines = match.group(1).splitlines() if match else []
+    start = next((i for i, line in enumerate(lines) if line.startswith("paths:")), None)
+    if start is None:
+        return []
+    entries = [lines[start].removeprefix("paths:")]
+    for line in lines[start + 1 :]:
+        item = re.match(r"\s*-\s+(.*)", line)
+        if item:
+            entries.append(item.group(1))
+        elif line.strip() and not line.lstrip().startswith("#"):
+            break  # the next frontmatter field
+    patterns = []
+    for entry in entries:
+        if "(planned)" in entry:
+            continue
+        value = re.sub(r"\s+#.*$", "", entry).strip()
+        if value.startswith("["):
+            value = value.strip("[]")
+        if value[:1] in ("'", '"') and value[-1:] == value[:1] and value.count(value[0]) == 2:
+            value = value[1:-1]
+        patterns += [p.strip().strip("'\"") for p in split_outside_braces(value)]
+    return [p for p in patterns if p]
+
+
+def expand_braces(pattern: str) -> list[str]:
+    match = re.search(r"\{([^{}]*)\}", pattern)
+    if not match:
+        return [pattern]
+    before, after = pattern[: match.start()], pattern[match.end() :]
+    return [p for part in match.group(1).split(",") for p in expand_braces(before + part + after)]
+
+
+def pattern_matches(root: Path, pattern: str) -> bool:
+    for p in expand_braces(pattern):
+        # Without a slash a pattern matches at any depth; a leading slash anchors it to the root.
+        found = root.glob(p.strip("/")) if "/" in p.rstrip("/") else root.rglob(p.rstrip("/"))
+        if any(not SKIP_DIRS.intersection(f.relative_to(root).parts) for f in found):
+            return True
+    return False
+
+
+def check_rules(root: Path) -> list[str]:
+    return [
+        f"{rule.relative_to(root)}: paths pattern `{pattern}` matches nothing"
+        for rule in rule_files(root)
+        for pattern in rule_patterns(rule.read_text(encoding="utf-8"))
+        if not pattern_matches(root, pattern)
+    ]
+
+
 def run(root: Path = ROOT) -> list[str]:
     claude_md = root / "CLAUDE.md"
     if not claude_md.exists():
@@ -180,6 +245,7 @@ def run(root: Path = ROOT) -> list[str]:
         + check_agents(root, claude)
         + check_skills(root, claude, readme)
         + check_cited_paths(root)
+        + check_rules(root)
     )
 
 

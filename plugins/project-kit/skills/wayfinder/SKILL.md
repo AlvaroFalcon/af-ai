@@ -68,7 +68,7 @@ are the open sub-issues.
 
 ## Notes
 
-<domain; agents and skills every session should use; standing preferences for this effort>
+<area; skills every session should use; standing preferences for this effort>
 
 ## Decisions so far
 
@@ -147,8 +147,8 @@ Two modes. Either way, **resolve at most one ticket per session**, except resear
 
 The owner invokes it with a loose idea.
 
-1. **Is it worth it?** If the project has the `product` agent, ask it about the idea first and
-   take its verdict and open questions into the grilling. A "don't build it" ends here.
+1. **Is it worth it?** Do the product check (`product-check.md` of the `feature` skill, in this
+   plugin) and take its verdict and open questions into the grilling. A "don't build it" ends here.
 2. **Name the destination** with `project-kit:grilling`: what this map is finding its way to.
 3. **Map the frontier.** Grill again, **breadth-first**: across the whole space rather than deep
    on one thread, to surface the open decisions and the first steps takeable now. If there is no
@@ -174,7 +174,7 @@ The owner invokes it with a map (link or number) and optionally a ticket. Withou
 2. Choose the ticket: the one named, else the first frontier ticket. **Claim it** (assign it)
    before any work.
 3. Resolve it as its `wayfinder:<type>` label says (the body never states the type). Zoom as
-   needed: read the full body of a related or closed ticket on demand; use the agents and skills
+   needed: read the full body of a related or closed ticket on demand; use the skills
    the map's **Notes** name.
 4. Record the resolution: post the answer as a **resolution comment**, **close** the ticket, and
    append a line to the map's **Decisions so far**.

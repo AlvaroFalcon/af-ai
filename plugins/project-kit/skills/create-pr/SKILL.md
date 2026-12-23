@@ -17,7 +17,8 @@ branch**: the PR is how work reaches it.
    merge, never a rebase or a force-push. Resolve conflicts; regenerate generated files with their
    own tooling.
 3. **Prove it.** Run the checks `CLAUDE.md` names for a change (`scripts/check_all.sh` in kit
-   projects; otherwise the project's test command, or the suites the change touches). Note which
+   projects; otherwise the project's test command, or the suites the change touches). If they
+   already passed on this exact commit and the merge brought nothing in, use that result. Note which
    ran, their result, and any known flake you re-ran and why: this goes into the description,
    honestly.
 4. **Push the branch.** `git push -u origin <branch>`.
