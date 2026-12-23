@@ -300,7 +300,7 @@ def test_feature_spec_template_exists():
     feature = (PLUGIN / "skills" / "feature" / "SKILL.md").read_text()
     assert "`spec.md`" in feature
     spec = (PLUGIN / "skills" / "feature" / "spec.md").read_text()
-    for heading in ("Acceptance criteria", "Out of scope", "Plan", "Verification"):
+    for heading in ("Assumptions", "Acceptance criteria", "Out of scope", "Plan", "Verification"):
         assert f"## {heading}" in spec
 
 

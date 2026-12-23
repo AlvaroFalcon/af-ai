@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Interview the owner in rounds until every decision of a plan, spec or idea is settled - numbered questions, each with a recommended answer, worded so "yes" accepts it, while the facts are looked up, never asked. Use when a request has open questions, before writing a spec, for a wayfinder grilling ticket, or when the owner asks to be grilled or to stress-test an idea.
+description: Interview the owner in rounds until every decision of a plan, spec or idea is settled - numbered questions, each with a recommended answer, worded so "yes" accepts it, while the facts are looked up, never asked. Use only when the owner asks to be grilled or interviewed or to stress-test an idea, or inside a wayfinder map. Not for the ordinary open questions of a request; feature asks those itself.
 ---
 
 # grilling

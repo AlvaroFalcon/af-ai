@@ -19,6 +19,10 @@ Owner OK on the spec: {{DATE}} · Owner OK on the plan: {{DATE}}
 
 - {{DECISION_AND_WHY}} (*owner, {{DATE}}*)
 
+## Assumptions
+
+- {{WHAT_CLAUDE_DECIDED_WITHOUT_ASKING_AND_WHY}}
+
 ## Acceptance criteria
 
 - [ ] {{OBSERVABLE_BEHAVIOUR_THAT_CAN_BE_CHECKED}}

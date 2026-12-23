@@ -34,13 +34,14 @@ A project gets:
 request ─► product check: worth it? exists? reuse? quick win?
               │
               ├─ trivial ──────────────► short plan ─► OK ─► implement
-              ├─ fits one spec ─► research ─► grilling ─► SPEC ─► OK ─► PLAN ─► OK ─► implement ─► verify
+              ├─ fits one spec ─► research ─► key questions ─► SPEC ─► OK ─► PLAN ─► OK ─► implement ─► verify
               └─ too big / foggy ─► wayfinder map on GitHub issues ─► one decision per session ─► spec(s) ─┘
 ```
 
-`feature` runs it; `grilling` asks the owner the open questions in rounds, each with a
-recommended answer; `wayfinder` charts big efforts as a map issue with decision tickets as
-sub-issues (shown on a GitHub Project board through its auto-add workflow).
+`feature` runs it, asking only what would change the result and listing the rest in the spec as
+assumptions; `grilling` is the full interview, on request, in rounds with recommended answers;
+`wayfinder` charts big efforts as a map issue with decision tickets as sub-issues (shown on a
+GitHub Project board through its auto-add workflow).
 
 ### Install
 
@@ -71,7 +72,7 @@ Restart the session so the skills load.
 | `project-kit:new-domain` | Add a new area: knowledge file, path-scoped rule and its row in `CLAUDE.md`; an agent only when justified. |
 | `project-kit:new-skill` | Turn a procedure done twice into a project skill. |
 | `project-kit:feature` | Take a request through research → spec → plan → implement → verify, in the main session, with an independent verification at the end. |
-| `project-kit:grilling` | Settle open decisions with the owner: rounds of numbered questions, each with a recommended answer. |
+| `project-kit:grilling` | On request: a full interview that settles every open decision, in rounds of numbered questions with recommended answers. |
 | `project-kit:wayfinder` | Chart work too big for one spec as a map of decision tickets on GitHub issues, then resolve one per session. Invoked by the owner only. |
 | `project-kit:create-pr` | Open or update the branch's PR with a fixed description (new, changed, to test, acceptance criteria, notes), after merging the base in and running the checks; links the spec. |
 | `project-kit:upgrade` | Bring a project up to date with the installed kit: migrations, `scripts/check_docs.py`, catalog agents and drift, in one go. |

@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Take a request from idea to verified change with the Research → Spec → Plan → Implement → Verify flow - product check, research, grilling of open questions, a spec in docs/specs with acceptance criteria, a plan in small steps, implementation in the main session and one independent verification against the spec, with the owner's OK after the spec and after the plan. Use for any new feature or non-trivial change; it routes work too big for one spec to wayfinder.
+description: Take a request from idea to verified change with the Research → Spec → Plan → Implement → Verify flow - product check, research, a short round of the questions that matter, a spec in docs/specs with acceptance criteria, a plan in small steps, implementation in the main session and one independent verification against the spec, with the owner's OK after the spec and after the plan. Use for any new feature or non-trivial change; it routes work too big for one spec to wayfinder.
 ---
 
 # feature
@@ -33,18 +33,26 @@ third parties behave. Do it yourself, so the context is there when you plan. Sen
 only when the search is wide enough to flood the conversation, or when independent questions can
 run in parallel. Keep the findings with their sources and paths.
 
-## 3. Spec (grilling + `docs/specs/`)
+## 3. Spec (`docs/specs/`)
 
-1. Grill the owner on the open questions from steps 1 and 2 with `project-kit:grilling`, until the
-   frontier is empty.
+1. Sort the open questions from steps 1 and 2:
+   - **Ask** only when different answers would lead to materially different work, or the choice is
+     hard to undo, or it touches a non-negotiable rule. One short round, numbered, each with a
+     recommended answer and worded so that "yes" accepts it. If nothing qualifies, don't ask.
+   - **Decide the rest yourself** and write each one under Assumptions, with its reason.
+   - If the idea is still too vague to write acceptance criteria, offer the owner a full interview
+     with `project-kit:grilling`; start it only if they say yes.
 2. Write `docs/specs/NNN-<slug>.md` from the `spec.md` next to this file. `NNN` is the next free
-   number; create `docs/specs/` if needed. Fill Problem, Value, Research, Decisions, Acceptance
-   criteria and Out of scope; leave Plan and Verification for later. Acceptance criteria are
-   observable and checkable: what a user or a test can see, not how it is built.
-3. Status `draft`. Show the owner the spec (or its link) with a three-line summary.
+   number; create `docs/specs/` if needed. Write it in the repository's language (the one
+   `CLAUDE.md` sets, otherwise the one its docs use), not the one of the chat. Fill Problem, Value,
+   Research, Decisions, Assumptions, Acceptance criteria and Out of scope; leave Plan and
+   Verification for later. Acceptance criteria are observable and checkable: what a user or a test
+   can see, not how it is built.
+3. Status `draft`. Show the owner the spec (or its link) with a three-line summary and **the list of
+   assumptions**, so that they can correct any of them before the OK.
 
-**⛔ Wait for the owner's OK on the spec.** Change it and ask again if they change anything. Then
-set Status `agreed` and write the date.
+**⛔ Wait for the owner's OK on the spec.** Change it and ask again if they change anything; an
+assumption they correct becomes a decision. Then set Status `agreed` and write the date.
 
 ## 4. Plan
 
