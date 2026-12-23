@@ -43,9 +43,11 @@ run in parallel. Keep the findings with their sources and paths.
    - If the idea is still too vague to write acceptance criteria, offer the owner a full interview
      with `project-kit:grilling`; start it only if they say yes.
 2. Write `docs/specs/NNN-<slug>.md` from the `spec.md` next to this file. `NNN` is the next free
-   number; create `docs/specs/` if needed. Fill Problem, Value, Research, Decisions, Assumptions,
-   Acceptance criteria and Out of scope; leave Plan and Verification for later. Acceptance criteria are
-   observable and checkable: what a user or a test can see, not how it is built.
+   number; create `docs/specs/` if needed. Write it in the repository's language (the one
+   `CLAUDE.md` sets, otherwise the one its docs use), not the one of the chat. Fill Problem, Value,
+   Research, Decisions, Assumptions, Acceptance criteria and Out of scope; leave Plan and
+   Verification for later. Acceptance criteria are observable and checkable: what a user or a test
+   can see, not how it is built.
 3. Status `draft`. Show the owner the spec (or its link) with a three-line summary and **the list of
    assumptions**, so that they can correct any of them before the OK.
 
