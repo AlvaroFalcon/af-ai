@@ -63,6 +63,14 @@ Older versions:
 
 Restart the session so the skills load.
 
+**Cloud sessions** don't see plugins installed on your machine, nor marketplaces declared in a
+repository's `.claude/settings.json`. Add the kit to the environment's setup script:
+
+```bash
+claude plugin marketplace add AlvaroFalcon/af-ai || true
+claude plugin install project-kit@af-ai || true
+```
+
 ### Skills
 
 | Skill | Use it to |
@@ -107,7 +115,12 @@ Then, in a new session in each project:
 /project-kit:upgrade
 ```
 
-It shows what would change and waits for your OK. The project's kit version is kept in
+In cloud sessions the plugin updates itself: the setup script's result is cached for about two days
+and then the script runs again. To get a new version sooner, change anything in the script (a
+comment is enough) and start a new session. Each project still needs
+`/project-kit:upgrade` once per version; commit its changes and every other session gets them.
+
+`upgrade` shows what would change and waits for your OK. The project's kit version is kept in
 `.claude/project-kit.json`; a project without that file is treated as 0.2.0 or earlier. Coming
 from 0.2.0, `upgrade` replaces `kit-audit` and `sync-agents`, and domain agents become rules
 ([migration notes](plugins/project-kit/skills/upgrade/migrations/0.3.0.md)).

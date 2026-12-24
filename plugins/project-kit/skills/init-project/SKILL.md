@@ -82,8 +82,8 @@ Guidelines:
    (the checker expects each project skill name in backticks there).
 8. Catalog agents chosen in step 3: copy `catalog/<name>.md` to `.claude/agents/<name>.md`
    unchanged, with a row in "Who to ask".
-9. `.claude/settings.json`: declare the kit so cloud and teammates' sessions load it (merge into
-   the file if it exists; never drop existing keys):
+9. `.claude/settings.json`: declare the kit for everyone who works in the repo on their own machine
+   (merge into the file if it exists; never drop existing keys):
 
    ```json
    {
@@ -95,6 +95,14 @@ Guidelines:
    ```
 
    The project still passes its CI without the plugin; this only makes the kit skills available.
+   Cloud sessions don't add marketplaces declared in a repository, so this is not enough there: if
+   the owner uses them, the kit goes in their cloud environment's setup script. Give them these
+   lines, or propose the change if the session has a tool to edit the environment:
+
+   ```bash
+   claude plugin marketplace add AlvaroFalcon/af-ai || true
+   claude plugin install project-kit@af-ai || true
+   ```
 10. `.claude/project-kit.json`: `{ "version": "<version>" }`, with the version in the plugin's
     `.claude-plugin/plugin.json`. `upgrade` reads it to know which migrations are pending.
 
