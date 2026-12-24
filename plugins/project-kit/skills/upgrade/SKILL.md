@@ -19,8 +19,10 @@ directory (printed when the skill loads).
 ## 1. Versions
 
 - **Kit version:** `version` in `../.claude-plugin/plugin.json`. Say it to the owner: if they
-  expected a newer one, the plugin has to be updated first (`/plugin update project-kit`, then
-  `/reload-plugins` or a new session).
+  expected a newer one, the plugin has to be updated first: `/plugin update project-kit`, then
+  `/reload-plugins` or a new session. In a cloud session, run
+  `claude plugin marketplace update af-ai` and
+  `claude plugin update project-kit@af-ai --scope user` instead, then the same.
 - **Project version:** `version` in the project's `.claude/project-kit.json`. No file means 0.2.0
   or earlier. If the project has no kit setup at all, stop and propose `init-project`.
 - If the project's version is newer than the kit's, stop: the installed plugin is out of date.
